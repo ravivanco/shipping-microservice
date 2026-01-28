@@ -1,0 +1,315 @@
+{
+  "info": {
+    "name": "Shipping Microservice",
+    "description": "API para gestión de envíos con Arquitectura Limpia y DDD",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:5000",
+      "type": "string"
+    },
+    {
+      "key": "envio_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "codigo_seguimiento",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/health",
+          "host": ["{{base_url}}"],
+          "path": ["health"]
+        }
+      }
+    },
+    {
+      "name": "2. Crear Envío Express",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "if (pm.response.code === 201) {",
+              "    var jsonData = pm.response.json();",
+              "    pm.collectionVariables.set('envio_id', jsonData.data.envio_id);",
+              "    pm.collectionVariables.set('codigo_seguimiento', jsonData.data.codigo_seguimiento);",
+              "    console.log('Envío creado:', jsonData.data.envio_id);",
+              "    console.log('Código seguimiento:', jsonData.data.codigo_seguimiento);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"pedido_id\": \"PED-12345\",\n  \"origen\": {\n    \"calle\": \"Gran Vía\",\n    \"numero\": \"100\",\n    \"ciudad\": \"Madrid\",\n    \"codigo_postal\": \"28013\",\n    \"provincia\": \"Madrid\",\n    \"pais\": \"España\"\n  },\n  \"destino\": {\n    \"calle\": \"Rambla Catalunya\",\n    \"numero\": \"50\",\n    \"ciudad\": \"Barcelona\",\n    \"codigo_postal\": \"08007\",\n    \"provincia\": \"Barcelona\",\n    \"pais\": \"España\",\n    \"referencia\": \"Edificio azul, 3º piso\"\n  },\n  \"destinatario\": {\n    \"nombre\": \"María García López\",\n    \"telefono\": \"+34622334455\",\n    \"email\": \"maria@example.com\"\n  },\n  \"peso_kg\": 2.5,\n  \"alto_cm\": 30,\n  \"ancho_cm\": 25,\n  \"largo_cm\": 40,\n  \"tipo_envio\": \"express\",\n  \"observaciones\": \"Frágil - Manejar con cuidado\",\n  \"requiere_firma\": true,\n  \"numero_orden\": \"ORD-2024-001\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/envios/",
+          "host": ["{{base_url}}"],
+          "path": ["api", "envios", ""]
+        }
+      }
+    },
+    {
+      "name": "3. Crear Envío Estándar",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"pedido_id\": \"PED-67890\",\n  \"origen\": {\n    \"calle\": \"Calle Mayor\",\n    \"numero\": \"25\",\n    \"ciudad\": \"Valencia\",\n    \"codigo_postal\": \"46001\",\n    \"provincia\": \"Valencia\",\n    \"pais\": \"España\"\n  },\n  \"destino\": {\n    \"calle\": \"Avenida Diagonal\",\n    \"numero\": \"200\",\n    \"ciudad\": \"Barcelona\",\n    \"codigo_postal\": \"08018\",\n    \"provincia\": \"Barcelona\",\n    \"pais\": \"España\"\n  },\n  \"destinatario\": {\n    \"nombre\": \"Pedro Martínez\",\n    \"telefono\": \"+34677888999\"\n  },\n  \"peso_kg\": 5.0,\n  \"alto_cm\": 40,\n  \"ancho_cm\": 30,\n  \"largo_cm\": 50,\n  \"tipo_envio\": \"estandar\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/envios/",
+          "host": ["{{base_url}}"],
+          "path": ["api", "envios", ""]
+        }
+      }
+    },
+    {
+      "name": "4. Listar Todos los Envíos",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/envios/",
+          "host": ["{{base_url}}"],
+          "path": ["api", "envios", ""]
+        }
+      }
+    },
+    {
+      "name": "5. Filtrar por Estado (pendiente)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/envios/?estado=pendiente",
+          "host": ["{{base_url}}"],
+          "path": ["api", "envios", ""],
+          "query": [
+            {
+              "key": "estado",
+              "value": "pendiente"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "6. Filtrar por Pedido ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/envios/?pedido_id=PED-12345",
+          "host": ["{{base_url}}"],
+          "path": ["api", "envios", ""],
+          "query": [
+            {
+              "key": "pedido_id",
+              "value": "PED-12345"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "7. Obtener Envío por ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/envios/{{envio_id}}",
+          "host": ["{{base_url}}"],
+          "path": ["api", "envios", "{{envio_id}}"]
+        }
+      }
+    },
+    {
+      "name": "8. Consultar Seguimiento por Código",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/envios/seguimiento/{{codigo_seguimiento}}",
+          "host": ["{{base_url}}"],
+          "path": ["api", "envios", "seguimiento", "{{codigo_seguimiento}}"]
+        }
+      }
+    },
+    {
+      "name": "9. Asignar Transportista",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"transportista_id\": \"TRANS-001\",\n  \"transportista_nombre\": \"Carlos López Fernández\",\n  \"transportista_telefono\": \"+34699112233\",\n  \"transportista_vehiculo\": \"Furgoneta Mercedes Sprinter\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/envios/{{envio_id}}/transportista",
+          "host": ["{{base_url}}"],
+          "path": ["api", "envios", "{{envio_id}}", "transportista"]
+        }
+      }
+    },
+    {
+      "name": "10. Actualizar a En Preparación",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"estado\": \"en_preparacion\",\n  \"ubicacion\": \"Almacén Madrid Centro\",\n  \"descripcion\": \"Paquete siendo preparado para envío\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/envios/{{envio_id}}/estado",
+          "host": ["{{base_url}}"],
+          "path": ["api", "envios", "{{envio_id}}", "estado"]
+        }
+      }
+    },
+    {
+      "name": "11. Actualizar a En Tránsito",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"estado\": \"en_transito\",\n  \"ubicacion\": \"Autopista A-2, km 150\",\n  \"descripcion\": \"Envío en ruta hacia Barcelona\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/envios/{{envio_id}}/estado",
+          "host": ["{{base_url}}"],
+          "path": ["api", "envios", "{{envio_id}}", "estado"]
+        }
+      }
+    },
+    {
+      "name": "12. Actualizar a En Reparto",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"estado\": \"en_reparto\",\n  \"ubicacion\": \"Barcelona Centro\",\n  \"descripcion\": \"Último tramo - Entrega inminente\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/envios/{{envio_id}}/estado",
+          "host": ["{{base_url}}"],
+          "path": ["api", "envios", "{{envio_id}}", "estado"]
+        }
+      }
+    },
+    {
+      "name": "13. Marcar como Entregado",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"estado\": \"entregado\",\n  \"ubicacion\": \"Rambla Catalunya 50, Barcelona\",\n  \"nombre_receptor\": \"María García López\",\n  \"descripcion\": \"Entregado exitosamente\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/envios/{{envio_id}}/estado",
+          "host": ["{{base_url}}"],
+          "path": ["api", "envios", "{{envio_id}}", "estado"]
+        }
+      }
+    },
+    {
+      "name": "14. Marcar como Devuelto",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"estado\": \"devuelto\",\n  \"motivo\": \"Destinatario ausente - 3 intentos de entrega fallidos\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/envios/{{envio_id}}/estado",
+          "host": ["{{base_url}}"],
+          "path": ["api", "envios", "{{envio_id}}", "estado"]
+        }
+      }
+    },
+    {
+      "name": "15. Cancelar Envío",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"estado\": \"cancelado\",\n  \"motivo\": \"Cancelación solicitada por el cliente\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/envios/{{envio_id}}/estado",
+          "host": ["{{base_url}}"],
+          "path": ["api", "envios", "{{envio_id}}", "estado"]
+        }
+      }
+    }
+  ]
+}

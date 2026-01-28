@@ -1,0 +1,1 @@
+# Infrastructure Layer - Capa de Infraestructura
